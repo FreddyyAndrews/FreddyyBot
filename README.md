@@ -1,6 +1,6 @@
 # FreddyyBot
 
-FreddyyBot is a chess engine I wrote from scratch in C++23. It speaks the Universal Chess Interface (UCI) and plays around the clock on Lichess, where it is rated around 1900 in bullet. You can [challenge it on Lichess](https://lichess.org/@/FreddyyBot) with any standard time control (you'll need a Lichess account).
+FreddyyBot is a chess engine I wrote from scratch in C++23. It speaks the Universal Chess Interface (UCI) and played on Lichess as a bot, reaching a rating of around 1900 in bullet. It isn't hosted right now, but you can browse [its games on Lichess](https://lichess.org/@/FreddyyBot), more than 10,000 of them.
 
 <p align="center">
   <img src="assets/checkmate.gif" width="600" alt="FreddyyBot playing out a checkmate against Stockfish on Lichess">
@@ -46,7 +46,7 @@ A plain `go` assumes 30 seconds on each clock. The engine logs its input and out
 
 ## Playing on Lichess
 
-The bot runs on a Raspberry Pi through [lichess-bot](https://github.com/lichess-bot-devs/lichess-bot), using the settings in `lichess_bot_config.yml`. `DeployBot` pulls the latest code, rebuilds the engine and restarts lichess-bot with it, and `monitor_bot.sh` restarts the bot if it stops.
+The bot ran on a Raspberry Pi through [lichess-bot](https://github.com/lichess-bot-devs/lichess-bot), using the settings in `lichess_bot_config.yml`. `DeployBot` pulls the latest code, rebuilds the engine and restarts lichess-bot with it, and `monitor_bot.sh` restarts the bot if it stops.
 
 ## Next steps
 
