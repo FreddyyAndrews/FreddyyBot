@@ -1,58 +1,65 @@
 # FreddyyBot
-![Alt text](assets/16-bit-and-32-bit-chess-piece-sets-inspired-by-8-bit-piece-v0-fmf0qlihhzna1.png)
-Credit: MattSteeleArtworks on Reddit
 
-FreddyBot is my homemade chess engine written from scratch in C++.
+FreddyyBot is a chess engine I wrote from scratch in C++23. It speaks the Universal Chess Interface (UCI) and plays around the clock on Lichess, where it is rated around 1900 in bullet. You can [challenge it on Lichess](https://lichess.org/@/FreddyyBot) with any standard time control (you'll need a Lichess account).
 
-[Think you can beat it? Send a challenge on Lichess!](https://lichess.org/@/FreddyyBot)
+<p align="center">
+  <img src="assets/checkmate.gif" width="600" alt="FreddyyBot playing out a checkmate against Stockfish on Lichess">
+</p>
 
-![Alt text](assets/challenge.png)
+## How it works
 
-Click ```Challenge to a Game``` and choose a format and time control. FreddyBot only accepts challenges to standard chess games, but you can select any time control. Note you must create a Lichess account.
+- **Move generation:** legal move generation on a square-based board, checked with perft against published reference node counts.
+- **Search:** negamax with alpha-beta pruning and iterative deepening, a quiescence search over captures, MVV-LVA move ordering, and a transposition table keyed by Zobrist hashes. The engine can ponder on the opponent's time in a separate thread.
+- **Evaluation:** material plus piece-square tables, with a separate king table for the endgame, king safety, doubled pawns, and threefold repetition detection.
+- **Time management:** each move's thinking time is based on the remaining clock and increment.
 
-## Getting Started
+## Building
 
-### Dependencies
+You need g++ with C++23 support (tested with g++ 13) and make. The tests also need GoogleTest, which on Ubuntu is `sudo apt install libgtest-dev`.
 
-* Project is designed to run on Ubuntu/WSL environments.
+```sh
+make          # builds build/bin/main
+make run      # builds and starts the engine
+make test     # builds and runs the test suite
+```
 
-### Installing
+## Usage
 
-* Clone the repo.
-* Install g++ and make.
-* Run ```Make run``` to launch the application.
-
-### Executing program
-
-The engine communciates on the terminal using the Universal Chess Interface.
-
-Example:
+The engine reads UCI commands on standard input. Give it a position with `startpos` and a list of moves, or with a FEN string, then send `go` with the clock times in milliseconds:
 
 ```
+uci
+uciok
 position startpos moves e2e4 e7e5
-go
-Bestmove a1a2
-position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
-go
-Bestmove a1a2
+go wtime 10000 btime 10000 winc 0 binc 0
+bestmove b1c3
+position fen 6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1
+go wtime 10000 btime 10000 winc 0 binc 0
+bestmove a1a8
 ```
-Provide a position to the engine using ```startpos``` followed by a sequence of moves or a fen string. Then provide the command ```go``` and the engine will return the best move.
 
-The engine is connected to the Lichess API so you can play against it directly without interfacing with UCI yourself.
+A plain `go` assumes 30 seconds on each clock. The engine logs its input and output to `logs/app_log.txt`.
 
-## Planned Improvements
+## Tests
 
-* Better endgame evaluation.
-* Better king safety evaluation.
-* Better clock management.
-* More efficient board representation (bitboards).
+`make test` runs 39 GoogleTest tests covering board state and move making (castling, en passant, promotion and undo), evaluation (mate in one and two, stalemate avoidance, king safety, doubled pawns, threefold repetition), square geometry, and perft to depth 6 from the starting position (119,060,324 nodes). Five more reference positions in `src/tests/perft_test.cpp`, up to 8,031,647,685 nodes, are commented out because together they take over half an hour to run.
 
-## License
+## Playing on Lichess
 
-This project is licensed under the MIT License - see the LICENSE.md file for details
+The bot runs on a Raspberry Pi through [lichess-bot](https://github.com/lichess-bot-devs/lichess-bot), using the settings in `lichess_bot_config.yml`. `DeployBot` pulls the latest code, rebuilds the engine and restarts lichess-bot with it, and `monitor_bot.sh` restarts the bot if it stops.
+
+## Next steps
+
+- Bitboard board representation for faster move generation
+- Better endgame and king safety evaluation
+- Better clock management
 
 ## Acknowledgments
 
-* [Sebastian Lague](https://www.youtube.com/watch?v=U4ogK0MIzqk&ab_channel=SebastianLague)
-* [Chess Programming Wiki](https://www.chessprogramming.org/Main_Page)
-* [Lichess-bot](https://github.com/lichess-bot-devs/lichess-bot)
+- [Chess Programming Wiki](https://www.chessprogramming.org/Main_Page)
+- [Sebastian Lague's chess programming videos](https://www.youtube.com/watch?v=U4ogK0MIzqk)
+- [lichess-bot](https://github.com/lichess-bot-devs/lichess-bot)
+
+## License
+
+MIT. See [LICENSE.md](LICENSE.md).

@@ -9,6 +9,7 @@
 #include <vector>
 #include <sstream>
 #include <atomic>
+#include <filesystem>
 
 // Function to split a string by spaces
 std::vector<std::string> split(const std::string &str, char delimiter)
@@ -63,6 +64,7 @@ int main()
   std::mutex ponder_mutex;
   Move next_ponder_move, best_move_pondered;
 
+  std::filesystem::create_directories("logs");
   ThreadSafeLogger &logger = ThreadSafeLogger::getInstance("logs/app_log.txt");
 
   // Init transposition table
