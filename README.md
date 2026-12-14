@@ -44,6 +44,29 @@ A plain `go` assumes 30 seconds on each clock. The engine logs its input and out
 
 `make test` runs 39 GoogleTest tests covering board state and move making (castling, en passant, promotion and undo), evaluation (mate in one and two, stalemate avoidance, king safety, doubled pawns, threefold repetition), square geometry, and perft to depth 6 from the starting position (119,060,324 nodes). Five more reference positions in `src/tests/perft_test.cpp`, up to 8,031,647,685 nodes, are commented out because together they take over half an hour to run.
 
+## Performance
+
+Measured on a MacBook Pro (M5, 24 GB) in a single thread, inside an Ubuntu 22.04 arm64 VM, built with g++ 11.4 at `-O3`.
+
+**Move generation (perft).** Every result matches the published node count.
+
+| Position | Depth | Nodes | Time | Nodes/sec |
+|---|---|---|---|---|
+| Starting position | 6 | 119,060,324 | 5.4 s | 22.2M |
+| Position 3 | 6 | 11,030,083 | 0.7 s | 15.2M |
+| Position 4 | 6 | 706,045,033 | 46.4 s | 15.2M |
+| Position 5 | 5 | 89,941,194 | 4.7 s | 19.2M |
+
+Kiwipete (position 2) at depth 6 also matches its 8,031,647,685 nodes.
+
+**Search.** With 10 minutes on the clock the engine gives itself 15 seconds for the move. These are the deepest iterations it completed in that time, with quiescence nodes counted.
+
+| Position | Depth reached | Time | Nodes | Nodes/sec |
+|---|---|---|---|---|
+| Starting position | 8 | 7.1 s | 9.9M | 1.4M |
+| Kiwipete (middlegame) | 8 | 8.9 s | 13.7M | 1.5M |
+| Position 3 (rook endgame) | 12 | 12.6 s | 24.1M | 1.9M |
+
 ## Playing on Lichess
 
 The bot ran on a Raspberry Pi through [lichess-bot](https://github.com/lichess-bot-devs/lichess-bot), using the settings in `lichess_bot_config.yml`. `DeployBot` pulls the latest code, rebuilds the engine and restarts lichess-bot with it, and `monitor_bot.sh` restarts the bot if it stops.
